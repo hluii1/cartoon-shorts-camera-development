@@ -1,0 +1,161 @@
+diff -ruN v1/SKILL_integration.patch v2/SKILL_integration.patch
+--- v1/SKILL_integration.patch	2026-12-27 17:34:56.597608988 +0800
++++ v2/SKILL_integration.patch	2026-12-27 17:34:56.599909573 +0800
+@@ -5,7 +5,7 @@
+  
+  ### 3. Set still
+ -1. **Shot list.** One line per shot: name, seconds, the words spoken over it, what we see, where the camera stands. Shots of 1.5 to 4 seconds, timed to the approved voice. The first picture already shows who and where, and something happens within the first second.
+-+1. **Shot list.** One line per shot: name, seconds, the words spoken over it, what we see, where the camera stands. A line is a story beat, usually 1.5 to 4 seconds, timed to the approved voice; a new beat is not by itself a new shot. Read `camera/CAMERA.md` first: within a scene the camera moves on and reframes, and cuts need a reason. The first picture already shows who and where, and something happens within the first second.
+++1. **Shot list.** One line per story beat, with beats grouped into continuous takes. Each line: the take's name, seconds, the words spoken over it, what we see, where the camera is. A beat is usually 1.5 to 4 seconds, timed to the approved voice; that is a guideline for beats, not a reason to cut. Read `camera/CAMERA.md` first: within a scene the camera moves on and reframes, and cuts need a reason. The first picture already shows who and where, and something happens within the first second.
+  2. **Scene file.** `SHORT new walker my_film --to "<their folder>"` (on foot) or `driver` (in a car). It makes `my_film.cpp` and `my_film_timing.txt` in the person's own folder, never inside the skill. Change the copy. Read `reference/directing.md` before you write: it has the map of the street, the framing numbers and the timing of a reaction.
+  3. **Stills.** `SHORT stills my_film.cpp walk:0,walk:1.2,react:0.6`: a second inside a shot, `shot:second`. Then open the `sheet_stills.jpg` it names and look.
+  4. **Look and fix.** Go through the list under "What to look for". Name the worst thing, fix it, render the same seconds again. Expect three to six rounds. Do not show the person a picture you have not looked at yourself.
+diff -ruN v1/camera/camera_rig.h v2/camera/camera_rig.h
+--- v1/camera/camera_rig.h	2026-12-27 17:34:56.592340911 +0800
++++ v2/camera/camera_rig.h	2026-12-27 17:34:56.595311282 +0800
+@@ -3,15 +3,22 @@
+ // Everything is a pure function of the time, so frames can be drawn in any order.
+ #pragma once
+ #include "kit.h"
++#include <stdexcept>
++#include <string>
+ 
+ namespace rig {
+ using namespace rk;
+ 
+ // ---------------------------------------------------------------- moving values
+-struct Key { double t; vec3 v; };
++struct CamKey { double t; vec3 v; };          // not "Key": the engine already has rk::Key for actors
+ 
+-/** A smooth value through keys, without overshoot. Two equal values in a row = the camera rests there. Keys in time order. */
+-inline vec3 glide(const std::vector<Key>& k, double t) {
++/** A smooth value through keys, without overshoot. Two equal values in a row = the camera rests there.
++    Needs at least one key (one key = a constant) and every key later than the one before; anything else throws. */
++inline vec3 glide(const std::vector<CamKey>& k, double t) {
++  if (k.empty()) throw std::runtime_error("camera_rig error: glide() was given no keys");
++  for (size_t i = 1; i < k.size(); i++)
++    if (!(k[i].t > k[i - 1].t))      // also catches a time that is not a number
++      throw std::runtime_error("camera_rig error: glide() key " + std::to_string(i + 1) + " at " + std::to_string(k[i].t) + " s does not come after the key at " + std::to_string(k[i - 1].t) + " s");
+   if (t <= k.front().t) return k.front().v;
+   if (t >= k.back().t) return k.back().v;
+   size_t i = 0; while (i + 2 < k.size() && t >= k[i + 1].t) i++;
+diff -ruN v1/camera/examples/comedy_hold.cpp v2/camera/examples/comedy_hold.cpp
+--- v1/camera/examples/comedy_hold.cpp	2026-12-27 17:34:56.592305813 +0800
++++ v2/camera/examples/comedy_hold.cpp	2026-12-27 17:34:56.595189495 +0800
+@@ -8,7 +8,7 @@
+ using namespace rk;
+ 
+ namespace {
+-const vec3 MAX{-0.3, WALK_Y, 7.8}, GUS{-1.7, WALK_Y, 7.8};           // Gus is on the right of the picture
++const vec3 MAX{0.3, WALK_Y, 7.8}, GUS{-0.72, WALK_Y, 7.85};           // close together for big heads; Gus is on the right of the picture
+ 
+ struct Stage { std::shared_ptr<World> w; std::shared_ptr<Actor> max, gus; };
+ Stage stage() {
+@@ -17,7 +17,7 @@
+   w->add(cityStreet());
+   auto max = w->keep(std::make_shared<Actor>("max", ActorOpt{.at = MAX, .base = PI})); w->add(max->node);
+   auto gus = w->keep(std::make_shared<Actor>("gus", ActorOpt{.at = GUS, .base = PI})); w->add(gus->node);
+-  w->nearShadow = {{-1, 0.5, 7.6}, 10};
++  w->nearShadow = {{-0.4, 0.5, 7.6}, 10};
+   return {w, max, gus};
+ }
+ 
+@@ -36,9 +36,9 @@
+ 
+   w->camera = [](double t, Camera& c) {
+     // Stay on the brag, slide out to the two of them, then hold completely still.
+-    c.pos = rig::glide({{0, {0.05, 1.42, 5.75}}, {2.2, {0.0, 1.42, 5.85}}, {3.4, {-0.72, 1.42, 4.85}}, {6, {-0.72, 1.42, 4.85}}}, t);
+-    c.lookAt(rig::glide({{0, {-0.3, 1.32, 7.8}}, {2.2, {-0.3, 1.32, 7.8}}, {3.4, {-1.0, 1.25, 7.8}}, {6, {-1.0, 1.25, 7.8}}}, t));
+-    c.fov = 70;
++    c.pos = rig::glide({{0, {0.55, 1.3, 6.02}}, {2.2, {0.52, 1.3, 6.08}}, {3.4, {-0.2, 1.3, 5.22}}, {6, {-0.2, 1.3, 5.22}}}, t);
++    c.lookAt(rig::glide({{0, {0.42, 1.12, 7.8}}, {2.2, {0.42, 1.12, 7.8}}, {3.4, {-0.2, 1.08, 7.8}}, {6, {-0.2, 1.08, 7.8}}}, t));
++    c.fov = 66;
+   };
+   rig::check(*w, 6, {.subjects = {{"max", [=](double t) { return rig::head(*max, t); }},
+                                   {"gus", [=](double t) { return rig::head(*gus, t); }, 3.4}}}, "take");
+@@ -52,7 +52,7 @@
+   max->key({.t = 0.7, .dur = 0.1, .face = "happy", .gaze = vec2{0, 0}, .yaw = 0, .sweat = 0, .talk = "happy"});   // ...and carries on
+   max->blink({0.66});
+   max->live(*w);
+-  w->camera = cameraPath({{.t = 0, .p = {-0.05, 1.45, 6.2}, .look = vec3{-0.3, 1.42, 7.8}, .fov = 68, .creep = 0.08}});
++  w->camera = cameraPath({{.t = 0, .p = {0.45, 1.46, 6.25}, .look = vec3{0.3, 1.34, 7.8}, .fov = 66, .creep = 0.08}});
+   rig::check(*w, 1.8, {.subjects = {{"max", [=](double t) { return rig::head(*max, t); }}}}, "face");
+   return w;
+ }
+diff -ruN v1/camera/examples/reveal.cpp v2/camera/examples/reveal.cpp
+--- v1/camera/examples/reveal.cpp	2026-12-27 17:34:56.592243611 +0800
++++ v2/camera/examples/reveal.cpp	2026-12-27 17:34:56.595129313 +0800
+@@ -21,19 +21,21 @@
+   a->blink({1.4, 4.32});
+   a->live(*w);
+ 
+-  auto birds = std::make_shared<Pigeons>(pigeons({
+-      home + vec3{-0.75, 0, -0.3}, home + vec3{-0.45, 0, -0.75}, home + vec3{0.1, 0, -0.95}, home + vec3{0.55, 0, -0.6},
+-      home + vec3{0.85, 0, -0.15}, home + vec3{-0.95, 0, 0.25}, home + vec3{0.45, 0, -1.3}, home + vec3{-0.2, 0, -1.45},
+-      home + vec3{0.95, 0, -0.95}, home + vec3{-0.9, 0, -1.05}}, 3));
+-  w->add(birds->node);
+-  w->tick([=](double t, World&) { birds->put(t); });
++  // Two flocks: most stay and peck, three at the sides take off when she jumps at the sight of them.
++  auto stay = std::make_shared<Pigeons>(pigeons({
++      home + vec3{-0.62, 0, -0.35}, home + vec3{-0.35, 0, -0.75}, home + vec3{0.08, 0, -0.9}, home + vec3{0.45, 0, -0.62},
++      home + vec3{0.66, 0, -0.2}, home + vec3{0.3, 0, -1.25}, home + vec3{-0.18, 0, -1.3}}, 3));
++  // Each bird takes off outward: in this list order the engine sends the first two to -x and the third to +x.
++  auto go = std::make_shared<Pigeons>(pigeons({home + vec3{-0.85, 0, -0.3}, home + vec3{-0.95, 0, 0.3}, home + vec3{0.82, 0, 0.1}}, 5));
++  w->add(stay->node); w->add(go->node);
++  w->tick([=](double t, World&) { stay->put(t); go->put(t, 4.45); });
+   w->nearShadow = {home + vec3{0, 0.5, -0.5}, 10};
+ 
+   w->camera = [](double t, Camera& c) {
+     // Rest on the face, travel in one move, rest on the joke, then settle back in on her.
+-    c.pos = rig::glide({{0, {-0.57, 1.45, 6.05}}, {1.2, {-0.58, 1.45, 5.98}}, {3.4, {0.15, 2.2, 4.0}}, {4.4, {0.16, 2.2, 3.97}}, {6, {0.05, 1.95, 4.7}}}, t);
+-    c.lookAt(rig::glide({{0, {-0.9, 1.45, 7.8}}, {1.2, {-0.9, 1.45, 7.8}}, {3.4, {-0.9, 0.85, 7.5}}, {4.4, {-0.9, 0.85, 7.5}}, {6, {-0.9, 1.0, 7.6}}}, t));
+-    c.fov = 68;
++    c.pos = rig::glide({{0, {-0.57, 1.45, 6.05}}, {1.2, {-0.58, 1.45, 5.98}}, {3.4, {-0.04, 2.0, 4.62}}, {4.4, {-0.03, 2.0, 4.59}}, {6, {-0.2, 1.82, 5.0}}}, t);
++    c.lookAt(rig::glide({{0, {-0.9, 1.45, 7.8}}, {1.2, {-0.9, 1.45, 7.8}}, {3.4, {-0.9, 0.92, 7.5}}, {4.4, {-0.9, 0.92, 7.5}}, {6, {-0.9, 1.05, 7.6}}}, t));
++    c.fov = (float)rig::glide({{0, {68, 0, 0}}, {1.2, {68, 0, 0}}, {3.4, {62, 0, 0}}, {6, {62, 0, 0}}}, t).x;
+   };
+ 
+   rig::check(*w, 6, {.subjects = {{"ivy", [=](double t) { return rig::head(*a, t); }}},
+diff -ruN v1/camera/quality.md v2/camera/quality.md
+--- v1/camera/quality.md	2026-12-27 17:34:56.592483065 +0800
++++ v2/camera/quality.md	2026-12-27 17:34:56.595273706 +0800
+@@ -15,7 +15,23 @@
+ 
+ It reports: head outside the safe area, head in the caption band (62 to 78 % of the height), head behind the camera, camera inside or near a listed box, a listed box hiding a head.
+ 
+-It does not see: anything you did not list, hands, feet, props, other people in the way, crouches and jumps (head height comes from the first pose). It samples every 0.1 s. It runs when a shot is built, so shots that `film` reuses from last time are not checked again.
++It does not see: anything you did not list, hands, feet, props or other people in the way. It samples every 0.1 s. It runs when a shot is built, so shots that `film` reuses from last time are not checked again.
++
++## Crouching, sitting and jumping
++
++`rig::head` is where the figure is keyed to stand, plus the head height of the first keyed pose.
++
++| Action | Followed? |
++|---|---|
++| A jump keyed as a higher `.at` | yes (checked against a still) |
++| `duck`, `sitFloor` and other low poses | **no**: the check uses the standing head and gives wrong answers, both false alarms and silence |
++| `stunt`, shockwave throws, `sitDown` / `getIn` | not tested: do not trust the check |
++
++For a low pose, give the subject its own head function, with the drop measured from a still:
++
++    {"max", [=](double t) { return rig::head(*max, t) + vec3{0, t > 2.6 ? -0.72 : 0.0, 0}; }}
++
++0.72 m was Max in `sitFloor`; `duck` was about 0.43 m down and 0.2 m to the side. Other characters and poses differ. If the first keyed pose is a low one, every later head height is wrong too.
+ 
+ List boxes for what stands near the path, with coordinates from `../reference/directing.md`. Give a second subject `from =` the moment it should be in the picture.
+ 
+diff -ruN v1/camera/techniques.md v2/camera/techniques.md
+--- v1/camera/techniques.md	2026-12-27 17:34:56.592431987 +0800
++++ v2/camera/techniques.md	2026-12-27 17:34:56.595337799 +0800
+@@ -22,8 +22,10 @@
+ Copy it beside the scene file and `#include "camera_rig.h"`. The examples also find it one folder up.
+ 
+ - `rig::glide(keys, t)`: smooth through `{time, vec3}` keys, never overshoots, rests where two values are equal.
++  - At least one key, times strictly increasing. Otherwise the render stops with a `camera_rig error` line naming the key.
++  - It does **not** limit speed. Keys close in time and far apart, or quick back-and-forth, give a whip or a jerk. Space them out and watch the preview.
+ - `rig::feet(actor, t)`: where the actor stands, evened out. For following.
+-- `rig::head(actor, t)`: middle of the head. For aiming and checks.
++- `rig::head(actor, t)`: middle of the head for a standing figure. Wrong for crouching or sitting: see `quality.md`.
+ - `rig::check(world, seconds, {...}, name)`: warnings about framing, caption band and listed obstacles.
+ 
+ `feet` and `head` work for actors added to the world, not for somebody sitting in a car.

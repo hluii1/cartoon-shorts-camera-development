@@ -10,6 +10,8 @@ Versioned development, testing, documentation, and previews of the cartoon-short
 3. [v2 report](v2/CAMERA_REPORT_v2.md), [v2 patch](v2/CAMERA_PATCH_v2.patch), [v1 to v2 diff](v2/CAMERA_CHANGES_v1-to-v2.diff)
 4. [camera_rig.h](v2/camera/camera_rig.h) and [examples](v2/camera/examples)
 5. [Manifest](MANIFEST.md): where each file came from, with SHA-256
+6. [Verification report](AUDITS/CAMERA_ARCHIVE_VERIFICATION_v1-v2_r1.md) of the uploaded archive
+7. [Errata](AUDITS/CAMERA_ARCHIVE_ERRATA_v1-v2.md): wording errors in historical files
 
 ## Previews
 | | v1 (re-rendered) | v2 |

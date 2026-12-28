@@ -5,7 +5,9 @@ Every file in this repository except this one, with its full SHA-256. No file wa
 | File | Bytes | Origin | v1 to v2 | SHA-256 |
 |---|---|---|---|---|
 | [AUDITS/CAMERA_ARCHIVE_AUDIT_v1-v2_1.md](AUDITS/CAMERA_ARCHIVE_AUDIT_v1-v2_1.md) | 10329 | Audit report, unchanged; named as requested | n/a | `d1556239da10e4d129059c7da9085252db8a0109b01ccb7a96ff852a5c3e260d` |
-| [README.md](README.md) | 1531 | Written for this upload | n/a | `53817c28cab67ec85191dd86545b90512e6049e18d5f55a47bb7fdc601fa652b` |
+| [AUDITS/CAMERA_ARCHIVE_ERRATA_v1-v2.md](AUDITS/CAMERA_ARCHIVE_ERRATA_v1-v2.md) | 1940 | Added after upload: corrections to historical wording | n/a | `e1475a384a4f3b97244beae56f6ef3bc41187111daea75fba60407b40cea5e08` |
+| [AUDITS/CAMERA_ARCHIVE_VERIFICATION_v1-v2_r1.md](AUDITS/CAMERA_ARCHIVE_VERIFICATION_v1-v2_r1.md) | 10260 | Added after upload: verification of the archive at commit 07059c4 | n/a | `be4ce4f0e760f2d076da1c775cb8029eb021c7e386ff359bf8f549843743435e` |
+| [README.md](README.md) | 1715 | Written for this upload; report and errata links added later | n/a | `b1305dcfe04a895d9ee8c2dd08379dcc21daaca9a81e162d14f856b7d0dee142` |
 | [VERSION_HISTORY.md](VERSION_HISTORY.md) | 3164 | From the archive, unchanged | n/a | `b82c77cd5c2c959554f5512cc6ed4f672296ba22bca979d686dc2bc60523faa6` |
 | [v1/CAMERA_PATCH_v1.patch](v1/CAMERA_PATCH_v1.patch) | 4061 | **Reconstructed** | first version | `fb1ed9cbac6e991bad7989c59b2b57c09130e84e0840a1fe70e8b9da89097d8e` |
 | [v1/CAMERA_REPORT_v1.md](v1/CAMERA_REPORT_v1.md) | 3179 | **Restored** from printed text | first version | `30186ff3143ca61446db209cc0e8e829246dbc408ab974b01c9aba050492950b` |

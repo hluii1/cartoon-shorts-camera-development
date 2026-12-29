@@ -1,0 +1,48 @@
+# Skill files whose read time changed during each trial (reset to 2000-01-01 before launch; engine files not tracked)
+
+## t1
+SKILL.md
+reference/api.md
+reference/cookbook.md
+reference/directing.md
+reference/names.md
+reference/story.md
+
+## t2
+SKILL.md
+camera/PROCEDURE.md
+camera/camera_rig.h
+camera/comedy_and_reactions.md
+cookbook/own_place.cpp
+cookbook/two_people.cpp
+reference/api.md
+reference/directing.md
+reference/names.md
+reference/story.md
+
+## t3
+SKILL.md
+cookbook/talk.cpp
+cookbook/two_people.cpp
+reference/api.md
+reference/cookbook.md
+reference/directing.md
+reference/names.md
+reference/story.md
+templates/walker.cpp
+
+## t4
+SKILL.md
+camera/PROCEDURE.md
+camera/camera_rig.h
+camera/comedy_and_reactions.md
+camera/examples/comedy_hold.cpp
+camera/planning.md
+camera/quality.md
+cookbook/room.cpp
+cookbook/two_people.cpp
+reference/api.md
+reference/directing.md
+reference/names.md
+reference/story.md
+templates/walker.cpp

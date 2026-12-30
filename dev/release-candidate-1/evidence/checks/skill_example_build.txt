@@ -1,0 +1,3 @@
+Building the engine. This happens once and takes a minute or two.
+Built my_film in 30 s.
+  react            0.00 to   2.50 s    2.50 s long

@@ -1,0 +1,3 @@
+installed cartoon-shorts vs original copy: identical (rechecked after the final corrections)
+installed-skills folder checksum differs from the record: skills and the sync list in that folder were updated by the account sync during the work (character-design, 14:03); none of them is in this candidate
+candidate engine/ vs original engine/: identical (build cache excluded)

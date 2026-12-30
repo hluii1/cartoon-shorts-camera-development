@@ -1,0 +1,3 @@
+0-2.5s frames 0-74: max mean diff 53.602, max share of pixels changed >12: 49.160%
+2.75-6.3s frames 82-188: max mean diff 0.011, max share of pixels changed >12: 0.000%
+8.1-9.2s frames 243-275: max mean diff 0.006, max share of pixels changed >12: 0.008%

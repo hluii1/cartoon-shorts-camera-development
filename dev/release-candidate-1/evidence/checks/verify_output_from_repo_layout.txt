@@ -1,0 +1,49 @@
+ok     bad input: glide no keys
+ok     bad input: glide equal key times
+ok     bad input: glide reversed keys
+ok     bad input: glide NaN time, single key
+ok     bad input: glide NaN value, single key
+ok     bad input: glide NaN value, second key
+ok     bad input: glide infinite value
+ok     bad input: glide infinite time
+ok     bad input: glide NaN query
+ok     bad input: glide infinite query
+ok     bad input: glide good keys
+ok     bad input: check good scene is quiet
+ok     bad input: check NaN camera position
+ok     bad input: check NaN aim
+ok     bad input: check infinite field of view
+ok     bad input: check NaN head position
+ok     bad input: check step 0
+ok     bad input: check step negative
+ok     bad input: check step NaN
+ok     bad input: check step infinite
+ok     bad input: check NaN length
+ok     bad input: check step 0 still looks at the frames
+ok     bad input: still: static camera passes
+ok     bad input: still: creep fails
+ok     bad input: still: pan fails
+ok     bad input: still: zoom fails
+ok     bad input: still: roll fails
+ok     bad input: still: one-frame jump fails
+ok     bad input: still: NaN fails
+ok     bad input: still: cut between identical cameras fails
+ok     bad input: still: window ending on the cut passes
+ok     bad input: still: reversed window refused
+ok     bad input: still: window past the end refused
+ok     bad input: still: NaN window refused
+ok     bad input: closeup: no hair height
+ok     bad input: closeup: NaN head
+ok     bad input: closeup: head far too low is outside range
+ok     bad-input scene ran all cases (37), exit 0
+ok     T4 camera movement is caught
+ok     old close-up: whole silence fails
+ok     old close-up: 3.4-6.0 s passes
+ok     old close-up: creeping close shot fails
+ok     v2 comedy example fails the new rule
+ok     comedy_hold: silence 2.40-6.70 passes
+ok     closeup_headroom: silence 2.40-6.70 passes
+ok     listener_reveal: silence 3.60-6.40 passes
+ok     walk_one_take: builds and reports nothing
+ok     reveal: builds and reports nothing
+48/48 passed

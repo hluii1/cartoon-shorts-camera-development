@@ -1,0 +1,6 @@
+Built listener_reveal in 2 s.
+listener_reveal: half size 540 x 960, 30 frames a second
+  note: stillness check (not an error) 3.60-6.40 s: PASS, camera still
+  alone           6.40 s of film, rendered in 204 s
+6.40 s, 2.1 MB
+/tmp/rcnew/new/out/listener_reveal/listener_reveal_preview.mp4

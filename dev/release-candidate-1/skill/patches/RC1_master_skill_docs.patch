@@ -1,0 +1,107 @@
+diff --git a/SKILL.md b/SKILL.md
+index ebaafad..325bacf 100644
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -26,7 +26,7 @@ No story yet: give 10 ideas, each with its origin label, in the format in `story
+ Write the script in the shape in `story.md` (hook, "You see,", development, escalation, punchline). After a yes, make the Garrett voice, cut the dead air with `scripts/voice.py`, and give the maker the sound file to approve. A film without narration skips the voice.
+ 
+ ### 3. Set still
+-1. **Shot list.** One line per shot: name, seconds, the words spoken over it, what we see, where the camera stands. Shots of 1.5 to 4 seconds, timed to the approved voice. The first picture already shows who and where, and something happens within the first second.
++1. **Shot list.** One line per story beat, with beats grouped into continuous takes. Each line: the take's name, seconds, the words spoken over it, what we see, where the camera is. A beat is usually 1.5 to 4 seconds, timed to the approved voice; that is a guideline for beats, not a reason to cut. Follow `camera/PROCEDURE.md` first: within a scene the camera moves on and reframes, and cuts need a reason. The first picture already shows who and where, and something happens within the first second.
+ 2. **Scene file.** `SHORT new walker my_film --to "<their folder>"` (on foot) or `driver` (in a car). It makes `my_film.cpp` and `my_film_timing.txt` in the person's own folder, never inside the skill. Change the copy. Read `reference/directing.md` before you write: it has the map of the street, the framing numbers and the timing of a reaction.
+ 3. **Stills.** `SHORT stills my_film.cpp walk:0,walk:1.2,react:0.6`: a second inside a shot, `shot:second`. Then open the `sheet_stills.jpg` it names and look.
+ 4. **Look and fix.** Go through the list under "What to look for". Name the worst thing, fix it, render the same seconds again. Expect three to six rounds. Do not show the person a picture you have not looked at yourself.
+@@ -53,7 +53,7 @@ Write the script in the shape in `story.md` (hook, "You see,", development, esca
+ #include "kit.h"                                                   // everything: street, cars, people, air, light
+ using namespace rk;
+ namespace {
+-std::shared_ptr<World> reactShot() {                                   // one function per shot, its clock starts at 0
++std::shared_ptr<World> reactShot() {                                   // one function per shot (one unbroken take, which may hold several beats), its clock starts at 0
+   auto w = std::make_shared<World>("cityDay");                     // the light
+   w->sun({0.45, 0.85, -0.75}); breathe(*w, {.place = "city"});     // where the sun stands, then the air
+   w->add(cityStreet());                                            // the set
+@@ -62,7 +62,7 @@ std::shared_ptr<World> reactShot() {                                   // one fu
+   a->key({.t = 0.6, .dur = 0.06, .face = "shock", .pop = 1});         // only what changes
+   a->live(*w);                                                     // once, after all keys
+   w->nearShadow = {{-1, 0.5, 7}, 12};                              // crisp shadows around the action
+-  w->camera = cameraPath({{.t = 0, .p = {-0.35, 1.45, 4.6}, .look = vec3{-0.95, 1.3, 7.4}, .fov = 70, .creep = 0.2}});
++  w->camera = cameraPath({{.t = 0, .p = {-0.35, 1.45, 4.6}, .look = vec3{-0.95, 1.3, 7.4}, .fov = 70}});   // a silent reaction: no creep
+   return w;
+ }
+ }
+@@ -76,6 +76,7 @@ RK_SCENE(my_film) { return joinShots({{"react", 2.5, reactShot}}); }   // name o
+ - Names of faces, poses, looks, places and people: `reference/names.md`, with pictures in `reference/faces.jpg`, `poses.jpg`, `cast.jpg`. Look at the pictures when you choose.
+ - Functions: `reference/api.md`. Fields of a struct: the header it names, in `engine/src/`. Do not guess a field; the headers are short.
+ - Working examples for talk, two people, a story in fog, rain at night, a landscape, a room, a flash, a shockwave, camera moves: `reference/cookbook.md`, picture `reference/cookbook.jpg`. Finished films: `films/`.
++- Camera moves, one-takes, follows and reveals: `camera/PROCEDURE.md` and the files it names. Tested scenes in `camera/examples/`.
+ - Never change files in `engine/`. A new prop or a new place belongs into the scene file (or into `my_film_props.cpp` next to it: every file that starts with the film's name is built with it).
+ 
+ ## Changing the length without touching the scene
+@@ -99,8 +100,8 @@ The order of the lines is the order of the film. For "make it a bit longer", "sw
+ ## The look
+ 
+ - One pen, flat figures, real 3D around them. Faces stay nearly white, shadows are blue, the sun is warm. No blur of any kind.
+-- A head is 15 to 40 % of the picture wide, usually a quarter, a little above the middle. Camera at chest height (1.3 to 1.5 m), lens 66 to 75.
+-- The camera rests or creeps while somebody acts, then flies to the next framing in about a second. In close shots it always pushes in a little.
++- A head is 15 to 40 % of the picture wide, usually a quarter, a little above the middle (reaction close-ups are bigger: `camera/PROCEDURE.md` step 5). Camera at chest height (1.3 to 1.5 m), lens 66 to 75.
++- The camera rests or creeps while somebody acts, then flies to the next framing in about a second. In close shots it may push in a little while words are heard. During a silent reaction it does not move at all: one stationary framing for the whole silence (`camera/comedy_and_reactions.md`).
+ - Something new in the acting every few frames: first the eyes, two or three frames later the head, then the arms. A change of face hides behind a blink. Nothing stops dead.
+ - One light per film, one place per shot, 10 to 28 separate things in a street picture. Close things carry detail, far things stay simple and sink into the haze.
+ - Weight: a braking car dives, somebody who is startled jumps up a little and settles.
+@@ -113,7 +114,7 @@ The order of the lines is the order of the film. For "make it a bit longer", "sw
+ 4. Do feet stand on the ground, hands on the wheel, does the shadow join the feet?
+ 5. Is the face bright? Grey means it stands in the shade: move it, or lift `w->look.face.cast`.
+ 6. Does the background help (depth, a street that runs away) or is it a flat wall?
+-7. Two pictures next to each other that look the same mean nothing happens there. Shorten or add acting.
++7. Two pictures next to each other that look the same mean nothing happens there, unless it is a deliberate comic hold. Shorten or add acting.
+ 8. Caption band free?
+ 
+ If a scene does not compile, stops or looks wrong: `reference/troubleshooting.md`.
+diff --git a/reference/cookbook.md b/reference/cookbook.md
+index 4b653d4..f5d917f 100644
+--- a/reference/cookbook.md
++++ b/reference/cookbook.md
+@@ -5,7 +5,7 @@ Small scenes that work as they stand. Each one is also a file in `cookbook/`. Ta
+ ## camera_moves: Camera moves
+ 
+ The camera rests or creeps, then flies to the next framing in about a second. `t` is the moment it arrives, `move` how long it flies, `ease` "soft" starts and stops gently.
+-`via` bends the way (round a person), `roll` leans a little, `creep` is metres a second toward the picture after the arrival (minus = away).
++`via` bends the way (round a person), `roll` leans a little, `creep` is metres a second toward the picture after the arrival (minus = away). The creeps in these recipes are for talk and action: leave them out during a silent reaction, where the camera does not move (`../camera/comedy_and_reactions.md`).
+ 
+ ```cpp
+ RK_SCENE(camera_moves) {
+diff --git a/reference/directing.md b/reference/directing.md
+index 6c8fe13..3a0e11a 100644
+--- a/reference/directing.md
++++ b/reference/directing.md
+@@ -92,7 +92,7 @@ People in the background take one line: `walker(*w, "gus", {-12, WALK_Y, 7.2}, {
+ | +0.6 | arms and body | `.dur = 0.16, .ease = "back", .pose = "armsUp", .lean = -5` |
+ | +1.6 | what is left of it | `.face = "nervous", .sweat = 1, .shake = 1` |
+ 
+-Give the audience half a second of nothing before the big face, and hold the last face for a second: that is where they laugh. With narration these beats run under the voice; a silent one is chosen on purpose and stays under 1 s (`story.md`).
++Give the audience half a second of nothing before the big face, and hold the last face for a second: that is where they laugh. With narration these beats run under the voice; a silent one is chosen on purpose and stays under 1 s (`story.md`). A silent reaction that carries the joke is exempt: it has no fixed maximum, and the camera holds one completely stationary framing for the whole silence (`../camera/comedy_and_reactions.md`).
+ 
+ ## Cars and drivers
+ 
+@@ -110,7 +110,7 @@ Traffic: `parked({...})` for the kerb, `trafficCar("van", "#d3d6de")` for one th
+ 
+ ## Camera
+ 
+-`cameraPath({...})` takes stops. `.t` = moment of arrival, `.move` = seconds of flight, `.creep` = metres a second toward the picture afterwards, `.ease = "soft"` for flights, `.via` bends the way. Good values: a flight 0.8 to 1.2 s, creep 0.1 to 0.2, a push that makes everything one and a half times as large, roll up to 0.03.
++`cameraPath({...})` takes stops. `.t` = moment of arrival, `.move` = seconds of flight, `.creep` = metres a second toward the picture afterwards, `.ease = "soft"` for flights, `.via` bends the way. Good values: a flight 0.8 to 1.2 s, creep 0.1 to 0.2, a push that makes everything one and a half times as large, roll up to 0.03. No creep, push or other change of the camera during a silent reaction.
+ 
+ For a camera tied to something that moves, write a function: `w->camera = [=](double t, Camera& c) { c.pos = ...; c.lookAt(...); c.fov = 70; };`
+ 
+diff --git a/reference/story.md b/reference/story.md
+index e01fadb..0390170 100644
+--- a/reference/story.md
++++ b/reference/story.md
+@@ -80,7 +80,7 @@ After every synthesis, cut the gaps (speech itself is not sped up):
+ python3 "<skill folder>/scripts/voice.py" take.mp3 voice.wav
+ ```
+ 
+-Pauses longer than 0.3 s become 0.22 s and the silence at both ends goes. To keep a comedy beat, give its time in the take: `--keep 31.4` (repeatable). One or two per film, before the punchline or for a visual joke, under 1 s.
++Pauses longer than 0.3 s become 0.22 s and the silence at both ends goes. To keep a comedy beat, give its time in the take: `--keep 31.4` (repeatable). One or two per film, before the punchline or for a visual joke, under 1 s. A silent reaction that carries the joke is the exception: no fixed maximum, and the camera stays completely still until the next word or caption, or the end of the scene (`../camera/comedy_and_reactions.md`).
+ 
+ Set shot lengths from `voice.wav`, never from the raw take, and put captions on its words.
+ 

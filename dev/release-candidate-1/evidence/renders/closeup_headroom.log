@@ -1,0 +1,9 @@
+Built closeup_headroom in 2 s.
+closeup_headroom: half size 540 x 960, 30 frames a second
+  note: stillness check (not an error) 2.40-6.70 s: PASS, camera still
+  take            6.70 s of film, rendered in 396 s
+  note: stillness check (not an error) 2.40-6.70 s: PASS, camera still
+  note: headroom check (not an error) face 0.00-1.10 s: 19.6% to 19.6% above the hair, PASS
+  face            1.10 s of film, rendered in 75 s
+7.80 s, 2.2 MB
+/tmp/rcnew/new/out/closeup_headroom/closeup_headroom_preview.mp4

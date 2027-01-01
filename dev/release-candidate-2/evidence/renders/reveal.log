@@ -1,0 +1,7 @@
+Building the engine. This happens once and takes a minute or two.
+Built reveal in 29 s.
+reveal: half size 540 x 960, 30 frames a second
+  note: stillness check (not an error) 3.60-6.00 s: PASS, camera still
+  take            6.00 s of film, rendered in 283 s
+6.00 s, 3.2 MB
+/tmp/rc2/out/reveal/reveal_preview.mp4

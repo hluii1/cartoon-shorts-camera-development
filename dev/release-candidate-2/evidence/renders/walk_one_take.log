@@ -1,0 +1,5 @@
+walk_one_take: half size 540 x 960, 30 frames a second
+  note: stillness check (not an error) 4.30-8.00 s: PASS, camera still
+  take            8.00 s of film, rendered in 295 s
+8.00 s, 4.3 MB
+/tmp/rc2/out/walk_one_take/walk_one_take_preview.mp4

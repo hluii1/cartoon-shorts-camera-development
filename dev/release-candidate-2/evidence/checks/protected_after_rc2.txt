@@ -1,0 +1,5 @@
+50017f3da6737637b008710f0b52c9b12d42cd71665b5c6f78e7934ad46d5abc  cartoon-shorts.zip
+work/base/cartoon-shorts 89960c373dc02ea88aaca70d1cd7575e21ac10220d08d20fca8c5bc8b6e1584c  -
+camera-skill-dev/baseline 64af67f63c64920237f99cb50bcc269c4f9e8c18a8d7d297481ae152b02264fe  -
+camera-skill-dev/work 75925c7e4908707db432481dd18f082708f9fe44bbdec07d9e310a08d7a24daf  -
+camera-skill-dev/eval 93ddf0df80c3b58a3f189e0a2dac786ddbb9a17eb58e8ae6fa25cf3d4563b57f  -

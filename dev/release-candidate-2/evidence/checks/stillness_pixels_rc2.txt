@@ -1,0 +1,8 @@
+reveal top strip silence 3.6-6.0s: max mean difference 0.051
+reveal top strip moving, for scale 1.5-3.0s: max mean difference 86.866
+reveal left edge silence 3.6-6.0s: max mean difference 9.124
+reveal left edge moving, for scale 1.5-3.0s: max mean difference 62.143
+walk_one_take top strip silence 4.3-8.0s: max mean difference 0.786
+walk_one_take top strip moving, for scale 1.5-3.0s: max mean difference 22.931
+walk_one_take left edge silence 4.3-8.0s: max mean difference 0.442
+walk_one_take left edge moving, for scale 1.5-3.0s: max mean difference 35.779
